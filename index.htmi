@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>기드온 복무율 & 사후관리일지</title>
+<title>기드온 진행도 & 사후관리일지</title>
 <style>
   :root{--p:#9EB563;--d:#405848}
   *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
