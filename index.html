@@ -20,8 +20,13 @@
   .nm{font-size:18px;font-weight:800;color:var(--d)}
   .edit{background:#eff3e6;border:1px solid #cbd6b5;border-radius:8px;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--d)}
   .dd{font-size:20px;font-weight:800;color:var(--d)}
-  .box{text-align:center;margin:14px 0;background:#eff3e6;padding:18px;border-radius:14px;border:1px solid #cbd6b5}
+  .box{text-align:center;margin:14px 0 10px;background:#eff3e6;padding:18px;border-radius:14px;border:1px solid #cbd6b5}
   .pct{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:4px;color:var(--d)}
+  .rem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+  .rem-card{background:#f7f9f2;border:1px solid #dce3cd;border-radius:12px;padding:10px 6px;text-align:center}
+  .rem-lbl{font-size:11px;color:#526658;font-weight:700;margin-bottom:4px}
+  .rem-val{font-size:15px;font-weight:800;color:var(--d)}
+  .rem-val.done{color:#8c9c90;font-size:13px}
   .bb{margin-bottom:14px}
   .bt{display:flex;justify-content:space-between;font-size:12px;color:#526658;margin-bottom:5px;font-weight:600}
   .bar{width:100%;height:12px;background:#e6eae0;border-radius:99px;overflow:hidden}
@@ -61,6 +66,23 @@
         <span class="dd" id="dd">D-0</span>
       </div>
       <div class="box"><div style="font-size:12px;font-weight:700" id="sub">홍길동님의 전체 진행률</div><div class="pct" id="tp">0.000000%</div></div>
+      
+      <!-- 남은 일정 카운트다운 (집결 / 해산 / 사후관리 종료) -->
+      <div class="rem-grid">
+        <div class="rem-card">
+          <div class="rem-lbl">집결까지</div>
+          <div class="rem-val" id="r1">-</div>
+        </div>
+        <div class="rem-card">
+          <div class="rem-lbl">해산까지</div>
+          <div class="rem-val" id="r2">-</div>
+        </div>
+        <div class="rem-card">
+          <div class="rem-lbl">사후관리 종료</div>
+          <div class="rem-val" id="r3">-</div>
+        </div>
+      </div>
+
       <div class="bb"><div class="bt"><span>전체 진행률</span><span id="dc">0일 / 0일</span></div><div class="bar"><div class="fl tot" id="tb"></div></div></div>
       <div class="bb"><div class="bt"><span id="pl">현재 신분 진행률</span><span id="pp">0.00%</span></div><div class="bar"><div class="fl" id="pb"></div></div></div>
       <div class="stps"><div id="s1">1. C맨<br>대기</div><div id="s2">2. 기드온<br><span id="d1t">-</span></div><div id="s3">3. 사후관리<br><span id="d2t">-</span></div><div id="s4">종료<br><span id="det">-</span></div></div>
@@ -86,9 +108,9 @@
       <span id="clsBtn" style="font-size:18px;color:#7c8f82;cursor:pointer;padding:2px 6px">✕</span>
     </div>
     <div class="row"><span>이름</span><input type="text" id="inm"></div>
-    <div class="row"><span>기드온 시작일</span><input type="date" id="id1"></div>
-    <div class="row"><span>사후관리 전환일</span><input type="date" id="id2"></div>
-    <div class="row"><span>최종 종료일</span><input type="date" id="ien"></div>
+    <div class="row"><span>수련회 집결일</span><input type="date" id="id1"></div>
+    <div class="row"><span>수련회 해산일</span><input type="date" id="id2"></div>
+    <div class="row"><span>사후관리 종료일</span><input type="date" id="ien"></div>
     <div style="display:flex"><button class="btn sub" id="rst">초기화</button><button class="btn" id="sc">저장 및 닫기</button></div>
   </div>
 </div>
@@ -109,7 +131,64 @@ function drw(){const ks=Object.keys(g).sort().reverse();$('cnt').innerText=ks.le
 function sy(){$('inm').value=c.nm;$('id1').value=c.d1;$('id2').value=c.d2;$('ien').value=c.en;$('nm').innerText=c.nm;$('sub').innerText=c.nm+'님의 전체 진행률';$('d1t').innerText=c.d1.slice(5);$('d2t').innerText=c.d2.slice(5);$('det').innerText=c.en.slice(5)}
 function sv(cls){c={nm:$('inm').value.trim()||'홍길동',d1:$('id1').value||def.d1,d2:$('id2').value||def.d2,en:$('ien').value||def.en};try{localStorage.setItem('gC',JSON.stringify(c))}catch(e){}sy();tk();drw();if(cls)$('dim').classList.remove('open')}
 ['inm','id1','id2','ien'].forEach(i=>$(i).onchange=()=>sv(0));$('sc').onclick=()=>sv(1);$('rst').onclick=()=>{c={...def};try{localStorage.removeItem('gC')}catch(e){}sy();tk();drw()};
-function tk(){const n=new Date(),d1=new Date(c.d1+'T00:00:00'),d2=new Date(c.d2+'T00:00:00'),en=new Date(c.en+'T23:59:59');let st='C맨',cl='#7c8f82',s='s1';if(n>=d2){st='사후관리';cl='#405848';s='s3'}else if(n>=d1){st='기드온';cl='#9EB563';s='s2'}document.documentElement.style.setProperty('--p',cl);$('st').innerText=st;['s1','s2','s3','s4'].forEach(k=>$(k).classList.remove('on'));$(n>en?'s4':s).classList.add('on');const tot=Math.max(1,Math.round((en-d1)/864e5));if(n<d1){$('dd').innerText='기드온 D-'+Math.ceil((d1-n)/864e5);$('tp').innerText='0.000000%';$('tb').style.width='0%';$('dc').innerText='0일 / '+tot+'일 (대기)';$('pl').innerText='C맨 단계 (대기 중)';$('pp').innerText='대기';$('pb').style.width='0%';return}const df=Math.ceil((en-n)/864e5);$('dd').innerText=df>0?'D-'+df:df==0?'D-Day':'D+'+Math.abs(df);const tr=en>d1?Math.min(100,Math.max(0,(n-d1)/(en-d1)*100)):100;$('tp').innerText=tr.toFixed(6)+'%';$('tb').style.width=tr+'%';$('dc').innerText=Math.min(tot,Math.max(0,Math.floor((n-d1)/864e5)))+'일 / '+tot+'일';const ps=n>=d2?d2:d1,pe=n>=d2?en:d2,pr=pe>ps?Math.min(100,Math.max(0,(n-ps)/(pe-ps)*100)):100;$('pl').innerText='현재 신분('+st+') 진행률';$('pp').innerText=pr.toFixed(2)+'%';$('pb').style.width=pr+'%'}
+
+// 날짜별 남은 일수 계산 헬퍼
+function setRem(elId, targetStr, now) {
+  const el = $(elId);
+  const today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const [y, m, d] = targetStr.split('-').map(Number);
+  const target0 = new Date(y, m - 1, d);
+  const diff = Math.round((target0 - today0) / 864e5);
+  if (diff > 0) {
+    el.innerText = diff + '일 남음';
+    el.classList.remove('done');
+  } else if (diff === 0) {
+    el.innerText = 'D-Day';
+    el.classList.remove('done');
+  } else {
+    el.innerText = '완료';
+    el.classList.add('done');
+  }
+}
+
+function tk(){
+  const n=new Date(),d1=new Date(c.d1+'T00:00:00'),d2=new Date(c.d2+'T00:00:00'),en=new Date(c.en+'T23:59:59');
+  
+  // 3가지 목표 시점 업데이트
+  setRem('r1', c.d1, n);
+  setRem('r2', c.d2, n);
+  setRem('r3', c.en, n);
+
+  let st='C맨',cl='#7c8f82',s='s1';
+  if(n>=d2){st='사후관리';cl='#405848';s='s3'}
+  else if(n>=d1){st='기드온';cl='#9EB563';s='s2'}
+  document.documentElement.style.setProperty('--p',cl);
+  $('st').innerText=st;
+  ['s1','s2','s3','s4'].forEach(k=>$(k).classList.remove('on'));
+  $(n>en?'s4':s).classList.add('on');
+
+  const tot=Math.max(1,Math.round((en-d1)/864e5));
+  if(n<d1){
+    $('dd').innerText='집결 D-'+Math.ceil((d1-n)/864e5);
+    $('tp').innerText='0.000000%';
+    $('tb').style.width='0%';
+    $('dc').innerText='0일 / '+tot+'일 (대기)';
+    $('pl').innerText='C맨 단계 (대기 중)';
+    $('pp').innerText='대기';
+    $('pb').style.width='0%';
+    return;
+  }
+  const df=Math.ceil((en-n)/864e5);
+  $('dd').innerText=df>0?'D-'+df:df==0?'D-Day':'D+'+Math.abs(df);
+  const tr=en>d1?Math.min(100,Math.max(0,(n-d1)/(en-d1)*100)):100;
+  $('tp').innerText=tr.toFixed(6)+'%';
+  $('tb').style.width=tr+'%';
+  $('dc').innerText=Math.min(tot,Math.max(0,Math.floor((n-d1)/864e5)))+'일 / '+tot+'일';
+  const ps=n>=d2?d2:d1,pe=n>=d2?en:d2,pr=pe>ps?Math.min(100,Math.max(0,(n-ps)/(pe-ps)*100)):100;
+  $('pl').innerText='현재 신분('+st+') 진행률';
+  $('pp').innerText=pr.toFixed(2)+'%';
+  $('pb').style.width=pr+'%';
+}
 $('ld').value=td();ldL();drw();sy();setInterval(tk,50);tk();
 </script>
 </body>
