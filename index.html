@@ -5,106 +5,222 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>기드온 진행도 & 사후관리일지</title>
 <style>
-  :root{--p:#9EB563;--d:#405848}
-  *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
-  body{background:#f4f6ee;color:#2b3b30;display:flex;justify-content:center;padding:16px}
-  .wrap{width:100%;max-width:400px;display:flex;flex-direction:column;gap:12px}
-  .nav{display:flex;background:#e6eae0;padding:4px;border-radius:14px;gap:4px}
-  .tab{flex:1;padding:10px 0;border:none;background:0 0;color:#526658;font-size:13px;font-weight:700;border-radius:10px;cursor:pointer}
-  .tab.on{background:var(--d);color:#fff}
-  .pg{display:none}.pg.on{display:block}
-  .card{background:#fff;border-radius:20px;padding:20px;border:1px solid #dce3cd;box-shadow:0 4px 12px rgba(0,0,0,.06)}
-  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-  .u-box{display:flex;align-items:center;gap:6px}
-  .bdg{padding:5px 12px;border-radius:99px;font-weight:700;font-size:13px;color:#fff;background:var(--p)}
-  .nm{font-size:18px;font-weight:800;color:var(--d)}
-  .edit{background:#eff3e6;border:1px solid #cbd6b5;border-radius:8px;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--d)}
-  .dd{font-size:20px;font-weight:800;color:var(--d)}
-  .box{text-align:center;margin:14px 0 10px;background:#eff3e6;padding:18px;border-radius:14px;border:1px solid #cbd6b5}
-  .pct{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:4px;color:var(--d)}
-  .rem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
-  .rem-card{background:#f7f9f2;border:1px solid #dce3cd;border-radius:12px;padding:10px 6px;text-align:center}
-  .rem-lbl{font-size:11px;color:#526658;font-weight:700;margin-bottom:4px}
-  .rem-val{font-size:15px;font-weight:800;color:var(--d)}
-  .rem-val.done{color:#8c9c90;font-size:13px}
-  .bb{margin-bottom:14px}
-  .bt{display:flex;justify-content:space-between;font-size:12px;color:#526658;margin-bottom:5px;font-weight:600}
-  .bar{width:100%;height:12px;background:#e6eae0;border-radius:99px;overflow:hidden}
-  .fl{height:100%;width:0%;background:var(--p);transition:width .1s linear}
-  .fl.tot{background:linear-gradient(90deg,#9EB563,#405848)}
-  .stps{display:flex;justify-content:space-between;font-size:11px;color:#6c7d71;border-top:1px solid #ebf0df;padding-top:12px;text-align:center}
-  .stps .on{color:var(--d);font-weight:800}
-  .row{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px}
-  input{padding:8px 10px;border:1px solid #c5d1b0;border-radius:8px;font-size:13px;background:#f9faf6;width:160px}
-  input.full,textarea{width:100%;margin-top:10px;padding:10px;border:1px solid #c5d1b0;border-radius:10px;font-size:13px;background:#f9faf6}
-  textarea{height:100px;resize:vertical}
-  .btn{width:100%;margin-top:14px;padding:12px;background:var(--d);color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer}
-  .btn.sub{background:#e4e9db;color:var(--d);width:35%;margin-right:6px}
-  .list{margin-top:14px;display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto}
-  .item{background:#f6f8f1;border:1px solid #dce3cd;border-radius:12px;padding:11px;font-size:13px}
-  .tag{background:#9EB563;color:#fff;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:700;margin-left:6px}
+  :root{
+    --p:#9EB563;
+    --d:#405848;
+    --m:#556e52;
+    --bg:#f4f6ee;
+    --ink:#2b3b30;
+    --muted:#647569;
+    --line:#dce3cd;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+  body{background:var(--bg);color:var(--ink);display:flex;justify-content:center;min-height:100vh}
+  .app{width:100%;max-width:420px;background:#fff;min-height:100vh;box-shadow:0 8px 30px rgba(43,59,48,.08);display:flex;flex-direction:column}
+
+  /* 상단 프로필 영역 */
+  .hero{padding:22px 20px 28px;background:#fff;position:relative}
+  .hero-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .role-chip{display:inline-flex;align-items:center;gap:6px;background:#eff3e6;border:1px solid #cbd6b5;color:var(--d);padding:5px 11px;border-radius:99px;font-size:12px;font-weight:800}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--p)}
+  .icon-btn{background:#f4f6ee;border:1px solid var(--line);color:var(--d);width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+  .icon-btn:hover{background:#e8eee0}
+
+  .profile-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+  .emblem{width:76px;height:76px;border-radius:22px;background:linear-gradient(145deg,#eff3e6,#dde6ca);border:1px solid #cbd6b5;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;color:var(--d)}
+  .emblem-main{font-size:18px;font-weight:900;line-height:1.1}
+  .emblem-sub{font-size:10px;font-weight:700;color:var(--muted);margin-top:3px}
+  .profile-info{flex:1;min-width:0}
+  .name-line{display:flex;align-items:baseline;gap:6px;margin-bottom:6px}
+  .st-label{font-size:14px;font-weight:700;color:var(--muted)}
+  .nm-label{font-size:22px;font-weight:900;color:var(--d);letter-spacing:-.02em}
+  .sched{font-size:12px;color:#46584b;line-height:1.55}
+  .sched b{color:var(--d);font-weight:700}
+
+  /* 떠 있는 탭 & 디데이 바 */
+  .dock-wrap{padding:0 16px;margin-top:-18px;position:relative;z-index:5}
+  .dock{background:var(--d);color:#fff;border-radius:14px;padding:6px;display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:4px;box-shadow:0 6px 16px rgba(64,88,72,.22)}
+  .tab{border:none;background:transparent;color:rgba(255,255,255,.78);padding:9px 8px;border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
+  .tab.on{background:#fff;color:var(--d);font-weight:800}
+  .dd-pill{background:var(--p);color:#fff;padding:8px 11px;border-radius:10px;font-size:12.5px;font-weight:900;white-space:nowrap}
+
+  .pg{display:none;flex:1}.pg.on{display:block}
+
+  /* 메인 진행률 블록 */
+  .zone-main{background:var(--d);color:#fff;padding:24px 20px 20px;margin-top:12px}
+  .zone-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;margin-bottom:10px}
+  .zone-head span:first-child{opacity:.92}
+  .zone-head span:last-child{color:#dce8be;font-size:12px}
+  .gauge-track{width:100%;height:11px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden}
+  .gauge-fill{height:100%;width:0%;background:var(--p);border-radius:99px;transition:width .12s linear}
+  .pct-readout{text-align:right;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:8px;letter-spacing:-.02em;color:#f4f8ea}
+
+  /* 세부 구간 진행률 블록 */
+  .zone-sub{background:var(--m);color:#fff;padding:18px 20px 20px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .sub-col{min-width:0}
+  .sub-top{display:flex;justify-content:space-between;align-items:baseline;gap:4px;margin-bottom:7px}
+  .sub-title{font-size:12.5px;font-weight:800;color:#fff}
+  .sub-date{font-size:10.5px;color:rgba(255,255,255,.78)}
+  .sub-track{width:100%;height:7px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden}
+  .sub-fill{height:100%;width:0%;background:#c7dc8a;border-radius:99px;transition:width .12s linear}
+  .sub-foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:#eef4df}
+  .sub-rem{font-size:11px;color:rgba(255,255,255,.85)}
+
+  /* 하단 요약 리스트 */
+  .summary-list{padding:10px 20px 24px;background:#fff}
+  .s-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #edf1e4;font-size:14px}
+  .s-row:last-child{border-bottom:none}
+  .s-lbl{color:#3a4c40;font-weight:600}
+  .s-val{color:var(--d);font-weight:800;font-variant-numeric:tabular-nums}
+
+  /* 사후관리일지 탭 */
+  .log-wrap{padding:22px 20px 28px}
+  .log-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .log-head h2{font-size:16px;font-weight:800;color:var(--d)}
+  .log-cnt{font-size:12px;font-weight:700;color:var(--muted);background:#eff3e6;padding:4px 10px;border-radius:99px}
+  .row{display:flex;justify-content:space-between;align-items:center;margin-top:11px;font-size:13px;font-weight:600;color:#3a4c40}
+  input[type="date"],input[type="text"]{padding:8px 10px;border:1px solid #c5d1b0;border-radius:9px;font-size:13px;background:#f9faf6;color:var(--ink);width:165px}
+  input.full,textarea{width:100%;margin-top:10px;padding:10px 12px;border:1px solid #c5d1b0;border-radius:11px;font-size:13px;background:#f9faf6;color:var(--ink)}
+  textarea{height:105px;resize:vertical}
+  .btn{width:100%;margin-top:13px;padding:12px;background:var(--d);color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer}
+  .btn:hover{background:#34483b}
+  .btn.sub{background:#e4e9db;color:var(--d);width:34%;margin-right:8px}
+  .list{margin-top:16px;display:flex;flex-direction:column;gap:9px;max-height:340px;overflow-y:auto}
+  .item{background:#f6f8f1;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;cursor:pointer}
+  .tag{background:var(--p);color:#fff;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700;margin-left:6px}
+
+  /* 바텀시트 설정 */
   .dim{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:.25s;z-index:99}
   .dim.open{opacity:1;pointer-events:auto}
-  .sht{position:fixed;left:50%;bottom:0;transform:translate(-50%,100%);width:100%;max-width:400px;background:#fff;border-radius:24px 24px 0 0;padding:14px 20px 24px;transition:.3s cubic-bezier(.2,.8,.2,1);box-shadow:0 -4px 20px rgba(0,0,0,.15)}
+  .sht{position:fixed;left:50%;bottom:0;transform:translate(-50%,100%);width:100%;max-width:420px;background:#fff;border-radius:24px 24px 0 0;padding:14px 20px 26px;transition:.3s cubic-bezier(.2,.8,.2,1);box-shadow:0 -4px 20px rgba(0,0,0,.15)}
   .dim.open .sht{transform:translate(-50%,0)}
   .bar-h{width:38px;height:4px;background:#d1d8c5;border-radius:99px;margin:0 auto 14px}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="nav">
-    <button class="tab on" id="t1">홈 (진행율)</button>
-    <button class="tab" id="t2">사후관리일지</button>
-  </div>
-  <div class="pg on" id="p1">
-    <div class="card">
-      <div class="top">
-        <div class="u-box">
-          <span class="bdg" id="st">C맨</span><span class="nm" id="nm">홍길동</span>
-          <button class="edit" id="edBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
-        </div>
-        <span class="dd" id="dd">D-0</span>
+<div class="app">
+  <!-- 상단 프로필 요약 -->
+  <header class="hero">
+    <div class="hero-top">
+      <div class="role-chip"><span class="dot" id="roleDot"></span><span id="roleBadge">C맨 대기</span></div>
+      <button class="icon-btn" id="edBtn" title="프로필 및 일정 설정" aria-label="프로필 및 일정 설정">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+      </button>
+    </div>
+
+    <div class="profile-row">
+      <div class="emblem">
+        <span class="emblem-main" id="emMain">C맨</span>
+        <span class="emblem-sub" id="emSub">대기중</span>
       </div>
-      <div class="box"><div style="font-size:12px;font-weight:700" id="sub">홍길동님의 전체 진행률</div><div class="pct" id="tp">0.000000%</div></div>
-      
-      <!-- 남은 일정 카운트다운 (집결 / 해산 / 사후관리 종료) -->
-      <div class="rem-grid">
-        <div class="rem-card">
-          <div class="rem-lbl">집결까지</div>
-          <div class="rem-val" id="r1">-</div>
+      <div class="profile-info">
+        <div class="name-line">
+          <span class="st-label" id="stTitle">C맨</span>
+          <span class="nm-label" id="nm">홍길동</span>
         </div>
-        <div class="rem-card">
-          <div class="rem-lbl">해산까지</div>
-          <div class="rem-val" id="r2">-</div>
+        <div class="sched">
+          <div><b>집결</b> <span id="d1Full">2027.01.04</span> · <b>해산</b> <span id="d2Full">2027.01.08</span></div>
+          <div><b>사후종료</b> <span id="enFull">2027.02.25</span></div>
+          <div id="heroNote" style="color:var(--muted);margin-top:2px">집결 전 대기 기간입니다</div>
         </div>
-        <div class="rem-card">
-          <div class="rem-lbl">사후관리 종료</div>
-          <div class="rem-val" id="r3">-</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 플로팅 탭 & 디데이 바 -->
+  <div class="dock-wrap">
+    <div class="dock">
+      <button class="tab on" id="t1">진행현황</button>
+      <button class="tab" id="t2">사후관리일지</button>
+      <div class="dd-pill" id="dd">D-0</div>
+    </div>
+  </div>
+
+  <!-- 탭 1: 진행현황 -->
+  <main class="pg on" id="p1">
+    <section class="zone-main">
+      <div class="zone-head">
+        <span id="mainZoneLabel">집결 ~ 사후관리 종료 진행률</span>
+        <span id="dc">0일 / 0일</span>
+      </div>
+      <div class="gauge-track">
+        <div class="gauge-fill" id="tb"></div>
+      </div>
+      <div class="pct-readout" id="tp">0.000000%</div>
+    </section>
+
+    <section class="zone-sub">
+      <div class="sub-col">
+        <div class="sub-top">
+          <span class="sub-title">수련회 해산까지</span>
+          <span class="sub-date" id="d2Short">01.08</span>
+        </div>
+        <div class="sub-track">
+          <div class="sub-fill" id="pb1"></div>
+        </div>
+        <div class="sub-foot">
+          <span id="pp1">0.00%</span>
+          <span class="sub-rem" id="rem2Text">-</span>
         </div>
       </div>
 
-      <div class="bb"><div class="bt"><span>전체 진행률</span><span id="dc">0일 / 0일</span></div><div class="bar"><div class="fl tot" id="tb"></div></div></div>
-      <div class="bb"><div class="bt"><span id="pl">현재 신분 진행률</span><span id="pp">0.00%</span></div><div class="bar"><div class="fl" id="pb"></div></div></div>
-      <div class="stps"><div id="s1">1. C맨<br>대기</div><div id="s2">2. 기드온<br><span id="d1t">-</span></div><div id="s3">3. 사후관리<br><span id="d2t">-</span></div><div id="s4">종료<br><span id="det">-</span></div></div>
-    </div>
-  </div>
-  <div class="pg" id="p2">
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;font-weight:800"><span>사후관리일지</span><span id="cnt" style="font-size:12px;color:#6c7d71">0편</span></div>
+      <div class="sub-col">
+        <div class="sub-top">
+          <span class="sub-title">사후관리 종료까지</span>
+          <span class="sub-date" id="enShort">02.25</span>
+        </div>
+        <div class="sub-track">
+          <div class="sub-fill" id="pb2"></div>
+        </div>
+        <div class="sub-foot">
+          <span id="pp2">0.00%</span>
+          <span class="sub-rem" id="rem3Text">-</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="summary-list">
+      <div class="s-row">
+        <span class="s-lbl">전체 기간 (집결 ~ 종료)</span>
+        <span class="s-val" id="rowTot">-</span>
+      </div>
+      <div class="s-row">
+        <span class="s-lbl">수련회 집결까지 남은 기간</span>
+        <span class="s-val" id="rowRem1">-</span>
+      </div>
+      <div class="s-row">
+        <span class="s-lbl">수련회 해산까지 남은 기간</span>
+        <span class="s-val" id="rowRem2">-</span>
+      </div>
+      <div class="s-row">
+        <span class="s-lbl">사후관리 종료까지 남은 기간</span>
+        <span class="s-val" id="rowRem3">-</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- 탭 2: 사후관리일지 -->
+  <section class="pg" id="p2">
+    <div class="log-wrap">
+      <div class="log-head">
+        <h2>사후관리일지</h2>
+        <span class="log-cnt" id="cnt">0편</span>
+      </div>
       <div class="row"><span>작성 일자</span><input type="date" id="ld"></div>
       <input type="text" class="full" id="lt" placeholder="제목 / 핵심 요약">
       <textarea id="lb" placeholder="사후관리 기간의 묵상, 전도내용 및 팡세를 적어주세요!"></textarea>
       <button class="btn" id="sl">사후관리일지 저장</button>
       <div class="list" id="ll"></div>
     </div>
-  </div>
+  </section>
 </div>
 
+<!-- 설정 바텀시트 -->
 <div class="dim" id="dim">
   <div class="sht">
     <div class="bar-h"></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-      <b style="font-size:16px;color:var(--d)">프로필 및 날짜 설정</b>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <b style="font-size:16px;color:var(--d)">프로필 및 일정 설정</b>
       <span id="clsBtn" style="font-size:18px;color:#7c8f82;cursor:pointer;padding:2px 6px">✕</span>
     </div>
     <div class="row"><span>이름</span><input type="text" id="inm"></div>
@@ -128,66 +244,84 @@ const ldL=()=>{const v=g[$('ld').value];$('lt').value=v?v.t:'';$('lb').value=v?v
 $('ld').onchange=ldL;
 $('sl').onclick=()=>{const k=$('ld').value||td(),t=$('lt').value.trim(),b=$('lb').value.trim();if(!t&&!b)delete g[k];else g[k]={t,b};try{localStorage.setItem('gL',JSON.stringify(g))}catch(e){}drw();$('sl').innerText='✓ 저장됨';setTimeout(()=>$('sl').innerText='사후관리일지 저장',900)};
 function drw(){const ks=Object.keys(g).sort().reverse();$('cnt').innerText=ks.length+'편';$('ll').innerHTML=ks.length?ks.map(k=>`<div class="item" data-k="${k}"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><b>${k}<span class="tag">${k>=c.d2?'사후관리':k>=c.d1?'기드온':'C맨'}</span></b><span class="del" style="color:#888;cursor:pointer">삭제</span></div><b>${g[k].t||''}</b><div style="white-space:pre-wrap;margin-top:2px">${g[k].b||''}</div></div>`).join(''):'<div style="text-align:center;color:#888;font-size:12px;padding:20px">작성된 일지가 없습니다.</div>';$('ll').querySelectorAll('.item').forEach(el=>{const k=el.dataset.k;el.onclick=e=>{if(e.target.classList.contains('del')){delete g[k];try{localStorage.setItem('gL',JSON.stringify(g))}catch(x){}drw()}else{$('ld').value=k;ldL()}}})}
-function sy(){$('inm').value=c.nm;$('id1').value=c.d1;$('id2').value=c.d2;$('ien').value=c.en;$('nm').innerText=c.nm;$('sub').innerText=c.nm+'님의 전체 진행률';$('d1t').innerText=c.d1.slice(5);$('d2t').innerText=c.d2.slice(5);$('det').innerText=c.en.slice(5)}
+function sy(){
+  $('inm').value=c.nm;$('id1').value=c.d1;$('id2').value=c.d2;$('ien').value=c.en;
+  $('nm').innerText=c.nm;
+  $('d1Full').innerText=c.d1.replace(/-/g,'.');
+  $('d2Full').innerText=c.d2.replace(/-/g,'.');
+  $('enFull').innerText=c.en.replace(/-/g,'.');
+  $('d2Short').innerText=c.d2.slice(5).replace('-','.');
+  $('enShort').innerText=c.en.slice(5).replace('-','.');
+}
 function sv(cls){c={nm:$('inm').value.trim()||'홍길동',d1:$('id1').value||def.d1,d2:$('id2').value||def.d2,en:$('ien').value||def.en};try{localStorage.setItem('gC',JSON.stringify(c))}catch(e){}sy();tk();drw();if(cls)$('dim').classList.remove('open')}
 ['inm','id1','id2','ien'].forEach(i=>$(i).onchange=()=>sv(0));$('sc').onclick=()=>sv(1);$('rst').onclick=()=>{c={...def};try{localStorage.removeItem('gC')}catch(e){}sy();tk();drw()};
 
-// 날짜별 남은 일수 계산 헬퍼
-function setRem(elId, targetStr, now) {
-  const el = $(elId);
-  const today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const [y, m, d] = targetStr.split('-').map(Number);
-  const target0 = new Date(y, m - 1, d);
-  const diff = Math.round((target0 - today0) / 864e5);
-  if (diff > 0) {
-    el.innerText = diff + '일 남음';
-    el.classList.remove('done');
-  } else if (diff === 0) {
-    el.innerText = 'D-Day';
-    el.classList.remove('done');
-  } else {
-    el.innerText = '완료';
-    el.classList.add('done');
-  }
+function dayDiff(targetStr,now){
+  const today0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const [y,m,d]=targetStr.split('-').map(Number);
+  const target0=new Date(y,m-1,d);
+  return Math.round((target0-today0)/864e5);
+}
+function fmtRem(diff){
+  if(diff>0)return diff+'일 남음';
+  if(diff===0)return 'D-Day';
+  return '완료';
+}
+function clampPct(a,b,n){
+  if(b<=a)return n>=b?100:0;
+  return Math.min(100,Math.max(0,(n-a)/(b-a)*100));
 }
 
 function tk(){
   const n=new Date(),d1=new Date(c.d1+'T00:00:00'),d2=new Date(c.d2+'T00:00:00'),en=new Date(c.en+'T23:59:59');
-  
-  // 3가지 목표 시점 업데이트
-  setRem('r1', c.d1, n);
-  setRem('r2', c.d2, n);
-  setRem('r3', c.en, n);
+  const diff1=dayDiff(c.d1,n),diff2=dayDiff(c.d2,n),diff3=dayDiff(c.en,n);
+  const r1Text=fmtRem(diff1),r2Text=fmtRem(diff2),r3Text=fmtRem(diff3);
 
-  let st='C맨',cl='#7c8f82',s='s1';
-  if(n>=d2){st='사후관리';cl='#405848';s='s3'}
-  else if(n>=d1){st='기드온';cl='#9EB563';s='s2'}
-  document.documentElement.style.setProperty('--p',cl);
-  $('st').innerText=st;
-  ['s1','s2','s3','s4'].forEach(k=>$(k).classList.remove('on'));
-  $(n>en?'s4':s).classList.add('on');
+  let st='C맨',subSt='대기중',dotCl='#8da092',note='수련회 집결 전 대기 기간입니다';
+  if(n>en){st='종료';subSt='완료됨';dotCl='#6c7d71';note='모든 사후관리 일정이 종료되었습니다'}
+  else if(n>=d2){st='사후관리';subSt='진행중';dotCl='#9EB563';note='수련회 해산 후 사후관리 기간입니다'}
+  else if(n>=d1){st='기드온';subSt='수련회중';dotCl='#9EB563';note='기드온 수련회 기간이 진행 중입니다'}
 
-  const tot=Math.max(1,Math.round((en-d1)/864e5));
+  $('roleBadge').innerText=st+' · '+subSt;
+  $('roleDot').style.background=dotCl;
+  $('emMain').innerText=st;
+  $('emSub').innerText=subSt;
+  $('stTitle').innerText=st;
+  $('heroNote').innerText=note;
+
+  const totDays=Math.max(1,Math.round((en-d1)/864e5));
+  $('rowTot').innerText=totDays+'일';
+  $('rowRem1').innerText=r1Text;
+  $('rowRem2').innerText=r2Text;
+  $('rowRem3').innerText=r3Text;
+  $('rem2Text').innerText=r2Text;
+  $('rem3Text').innerText=r3Text;
+
   if(n<d1){
-    $('dd').innerText='집결 D-'+Math.ceil((d1-n)/864e5);
+    $('dd').innerText=diff1===0?'D-Day':'D-'+diff1;
     $('tp').innerText='0.000000%';
     $('tb').style.width='0%';
-    $('dc').innerText='0일 / '+tot+'일 (대기)';
-    $('pl').innerText='C맨 단계 (대기 중)';
-    $('pp').innerText='대기';
-    $('pb').style.width='0%';
+    $('dc').innerText='0일 / '+totDays+'일 (집결 대기)';
+    $('pb1').style.width='0%';
+    $('pb2').style.width='0%';
+    $('pp1').innerText='0.00%';
+    $('pp2').innerText='0.00%';
     return;
   }
+
   const df=Math.ceil((en-n)/864e5);
   $('dd').innerText=df>0?'D-'+df:df==0?'D-Day':'D+'+Math.abs(df);
-  const tr=en>d1?Math.min(100,Math.max(0,(n-d1)/(en-d1)*100)):100;
+  const tr=clampPct(d1.getTime(),en.getTime(),n.getTime());
   $('tp').innerText=tr.toFixed(6)+'%';
   $('tb').style.width=tr+'%';
-  $('dc').innerText=Math.min(tot,Math.max(0,Math.floor((n-d1)/864e5)))+'일 / '+tot+'일';
-  const ps=n>=d2?d2:d1,pe=n>=d2?en:d2,pr=pe>ps?Math.min(100,Math.max(0,(n-ps)/(pe-ps)*100)):100;
-  $('pl').innerText='현재 신분('+st+') 진행률';
-  $('pp').innerText=pr.toFixed(2)+'%';
-  $('pb').style.width=pr+'%';
+  $('dc').innerText=Math.min(totDays,Math.max(0,Math.floor((n-d1)/864e5)))+'일 / '+totDays+'일';
+
+  const pToD2=clampPct(d1.getTime(),d2.getTime(),n.getTime());
+  const pToEn=clampPct(d1.getTime(),en.getTime(),n.getTime());
+  $('pb1').style.width=pToD2+'%';
+  $('pb2').style.width=pToEn+'%';
+  $('pp1').innerText=pToD2.toFixed(2)+'%';
+  $('pp2').innerText=pToEn.toFixed(2)+'%';
 }
 $('ld').value=td();ldL();drw();sy();setInterval(tk,50);tk();
 </script>
