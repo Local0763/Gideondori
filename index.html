@@ -27,7 +27,11 @@
   .icon-btn:hover{background:#e8eee0}
 
   .profile-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
-  .emblem{width:76px;height:76px;border-radius:22px;background:linear-gradient(145deg,#eff3e6,#dde6ca);border:1px solid #cbd6b5;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;color:var(--d)}
+  .emblem{position:relative;width:76px;height:76px;border-radius:22px;background:linear-gradient(145deg,#eff3e6,#dde6ca);border:1px solid #cbd6b5;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;color:var(--d);cursor:pointer;overflow:hidden}
+  .emblem img{width:100%;height:100%;object-fit:cover;display:none}
+  .emblem.has-photo img{display:block}
+  .emblem.has-photo .emblem-main,.emblem.has-photo .emblem-sub{display:none}
+  .cam-badge{position:absolute;right:4px;bottom:4px;width:22px;height:22px;border-radius:50%;background:var(--d);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.2)}
   .emblem-main{font-size:18px;font-weight:900;line-height:1.1}
   .emblem-sub{font-size:10px;font-weight:700;color:var(--muted);margin-top:3px}
   .profile-info{flex:1;min-width:0}
@@ -85,6 +89,15 @@
   .btn{width:100%;margin-top:13px;padding:12px;background:var(--d);color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer}
   .btn:hover{background:#34483b}
   .btn.sub{background:#e4e9db;color:var(--d);width:34%;margin-right:8px}
+  .btn.ghost{margin-top:0;padding:8px 11px;width:auto;font-size:12px;background:#eff3e6;color:var(--d);border:1px solid #cbd6b5}
+  .btn.ghost:hover{background:#e3ebd2}
+  .photo-ctrl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:10px 12px;background:#f7f9f2;border:1px solid var(--line);border-radius:12px}
+  .photo-meta{display:flex;align-items:center;gap:10px;min-width:0}
+  .photo-thumb{width:42px;height:42px;border-radius:12px;background:#e6eae0;border:1px solid #cbd6b5;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--d);flex-shrink:0}
+  .photo-thumb img{width:100%;height:100%;object-fit:cover;display:none}
+  .photo-thumb.has-photo img{display:block}
+  .photo-thumb.has-photo span{display:none}
+  .photo-btns{display:flex;gap:6px;flex-shrink:0}
   .list{margin-top:16px;display:flex;flex-direction:column;gap:9px;max-height:340px;overflow-y:auto}
   .item{background:#f6f8f1;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;cursor:pointer}
   .tag{background:var(--p);color:#fff;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700;margin-left:6px}
@@ -109,9 +122,13 @@
     </div>
 
     <div class="profile-row">
-      <div class="emblem">
+      <div class="emblem" id="emblemBox" title="클릭해서 프로필 사진 변경">
+        <img id="heroAvatar" alt="프로필 사진">
         <span class="emblem-main" id="emMain">C맨</span>
         <span class="emblem-sub" id="emSub">대기중</span>
+        <span class="cam-badge" aria-hidden="true">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </span>
       </div>
       <div class="profile-info">
         <div class="name-line">
@@ -215,6 +232,9 @@
   </section>
 </div>
 
+<!-- 숨김 파일 인풋 -->
+<input type="file" id="photoInput" accept="image/*" style="display:none">
+
 <!-- 설정 바텀시트 -->
 <div class="dim" id="dim">
   <div class="sht">
@@ -222,6 +242,22 @@
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
       <b style="font-size:16px;color:var(--d)">프로필 및 일정 설정</b>
       <span id="clsBtn" style="font-size:18px;color:#7c8f82;cursor:pointer;padding:2px 6px">✕</span>
+    </div>
+    <div class="photo-ctrl">
+      <div class="photo-meta">
+        <div class="photo-thumb" id="sheetThumb">
+          <img id="sheetAvatar" alt="미리보기">
+          <span>기본</span>
+        </div>
+        <div style="font-size:12px">
+          <div style="font-weight:700;color:var(--d)">프로필 사진</div>
+          <div style="color:var(--muted)" id="photoStatus">엠블럼 표시 중</div>
+        </div>
+      </div>
+      <div class="photo-btns">
+        <button type="button" class="btn ghost" id="pickPhotoBtn">사진 선택</button>
+        <button type="button" class="btn ghost" id="delPhotoBtn">삭제</button>
+      </div>
     </div>
     <div class="row"><span>이름</span><input type="text" id="inm"></div>
     <div class="row"><span>수련회 집결일</span><input type="date" id="id1"></div>
@@ -232,13 +268,52 @@
 </div>
 
 <script>
-const $=i=>document.getElementById(i),def={nm:'홍길동',d1:'2027-01-04',d2:'2027-01-08',en:'2027-02-25'};
+const $=i=>document.getElementById(i),def={nm:'홍길동',d1:'2027-01-04',d2:'2027-01-08',en:'2027-02-25',pic:''};
 let c={...def},g={};
 try{c={...def,...JSON.parse(localStorage.getItem('gC')||'{}')};g=JSON.parse(localStorage.getItem('gL')||'{}')}catch(e){}
 [1,2].forEach(n=>$('t'+n).onclick=()=>[1,2].forEach(k=>{$('p'+k).classList.toggle('on',k==n);$('t'+k).classList.toggle('on',k==n)}));
 $('edBtn').onclick=()=>$('dim').classList.add('open');
 $('clsBtn').onclick=()=>$('dim').classList.remove('open');
 $('dim').onclick=e=>{if(e.target===$('dim'))$('dim').classList.remove('open')};
+
+// 프로필 사진 업로드/삭제
+$('emblemBox').onclick=()=>$('photoInput').click();
+$('pickPhotoBtn').onclick=()=>$('photoInput').click();
+$('delPhotoBtn').onclick=()=>{c.pic='';try{localStorage.setItem('gC',JSON.stringify(c))}catch(e){}renderPhoto()};
+$('photoInput').onchange=e=>{
+  const file=e.target.files&&e.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const img=new Image();
+    img.onload=()=>{
+      const max=320;
+      let w=img.width,h=img.height;
+      if(w>max||h>max){
+        if(w>h){h=Math.round(h*max/w);w=max;}
+        else{w=Math.round(w*max/h);h=max;}
+      }
+      const cv=document.createElement('canvas');
+      cv.width=w;cv.height=h;
+      cv.getContext('2d').drawImage(img,0,0,w,h);
+      c.pic=cv.toDataURL('image/jpeg',0.82);
+      try{localStorage.setItem('gC',JSON.stringify(c))}catch(err){alert('저장 공간이 부족해 사진이 저장되지 않았습니다.')}
+      renderPhoto();
+    };
+    img.src=ev.target.result;
+  };
+  reader.readAsDataURL(file);
+  e.target.value='';
+};
+function renderPhoto(){
+  const has=!!c.pic;
+  $('emblemBox').classList.toggle('has-photo',has);
+  $('sheetThumb').classList.toggle('has-photo',has);
+  $('heroAvatar').src=has?c.pic:'';
+  $('sheetAvatar').src=has?c.pic:'';
+  $('photoStatus').innerText=has?'사용자 지정 사진 적용됨':'엠블럼 표시 중';
+}
+
 const td=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const ldL=()=>{const v=g[$('ld').value];$('lt').value=v?v.t:'';$('lb').value=v?v.b:''};
 $('ld').onchange=ldL;
@@ -252,8 +327,9 @@ function sy(){
   $('enFull').innerText=c.en.replace(/-/g,'.');
   $('d2Short').innerText=c.d2.slice(5).replace('-','.');
   $('enShort').innerText=c.en.slice(5).replace('-','.');
+  renderPhoto();
 }
-function sv(cls){c={nm:$('inm').value.trim()||'홍길동',d1:$('id1').value||def.d1,d2:$('id2').value||def.d2,en:$('ien').value||def.en};try{localStorage.setItem('gC',JSON.stringify(c))}catch(e){}sy();tk();drw();if(cls)$('dim').classList.remove('open')}
+function sv(cls){c={...c,nm:$('inm').value.trim()||'홍길동',d1:$('id1').value||def.d1,d2:$('id2').value||def.d2,en:$('ien').value||def.en};try{localStorage.setItem('gC',JSON.stringify(c))}catch(e){}sy();tk();drw();if(cls)$('dim').classList.remove('open')}
 ['inm','id1','id2','ien'].forEach(i=>$(i).onchange=()=>sv(0));$('sc').onclick=()=>sv(1);$('rst').onclick=()=>{c={...def};try{localStorage.removeItem('gC')}catch(e){}sy();tk();drw()};
 
 function dayDiff(targetStr,now){
